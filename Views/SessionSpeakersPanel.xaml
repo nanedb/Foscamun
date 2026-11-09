@@ -11,11 +11,12 @@
              FontFamily="{DynamicResource FontPrimary}">
 
     <!-- Everything below the header of a session page (committee and ICJ):
-         "now speaking" panel with the clock, Start/Pause - Warn - Next,
+         "now speaking" panel with the clock, Start/Pause - Moderated caucus - Next,
          available and speakers lists, warnings and the voting button.
          DataContext: a SessionViewModelBase (speakers expose Name, FlagPath, Warnings). -->
 
     <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
         <!-- Navy text on the light card, and its muted grey -->
         <SolidColorBrush x:Key="CardTextBrush" Color="{StaticResource PrimaryDarkColor}"/>
         <SolidColorBrush x:Key="CardMutedBrush" Color="#FF6B7D8C"/>
@@ -163,6 +164,9 @@
                                      Visibility="{Binding CurrentSpeaker.FlagPath, Converter={StaticResource NullToVisibilityConverter}, FallbackValue=Collapsed}"/>
 
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                        <TextBlock Text="{DynamicResource ModeratedCaucusTitle}" FontSize="20" FontWeight="Bold"
+                                   Margin="0,0,0,4" Foreground="{StaticResource CardTextBrush}"
+                                   Visibility="{Binding IsModeratedCaucus, Converter={StaticResource BoolToVisibilityConverter}}"/>
                         <TextBlock Text="{DynamicResource NowSpeakingLbl}" FontSize="11.5">
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock">
@@ -209,9 +213,13 @@
                                         <DataTrigger Binding="{Binding IsFinalSeconds}" Value="True">
                                             <Setter Property="Foreground" Value="{StaticResource FinalSecondsBrush}"/>
                                         </DataTrigger>
-                                        <DataTrigger Binding="{Binding CurrentSpeaker}" Value="{x:Null}">
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding CurrentSpeaker}" Value="{x:Null}"/>
+                                                <Condition Binding="{Binding IsModeratedCaucus}" Value="False"/>
+                                            </MultiDataTrigger.Conditions>
                                             <Setter Property="Opacity" Value="0.35"/>
-                                        </DataTrigger>
+                                        </MultiDataTrigger>
                                     </Style.Triggers>
                                 </Style>
                             </TextBlock.Style>
@@ -234,7 +242,7 @@
                             <Button Style="{StaticResource ChipButton}" Content="–" FontWeight="Bold" Padding="0"
                                     Command="{Binding DecreaseTimeCommand}"/>
                             <!-- Editable: click, type (1:30, 2, 45...), Enter; Esc gives up -->
-                            <Border MinWidth="62" Height="26" Margin="6,0" CornerRadius="7"
+                            <Border MinWidth="70" Height="26" Margin="6,0" CornerRadius="7"
                                     BorderThickness="1" ToolTip="{DynamicResource SpeakingTimeEditTip}">
                                 <Border.Style>
                                     <Style TargetType="Border">
@@ -252,7 +260,7 @@
                                     </Style>
                                 </Border.Style>
                                 <TextBox x:Name="SpeakingTimeBox" Text="{Binding SpeakingTimeInput}"
-                                         FontSize="15" Width="54" Height="22" MinHeight="0" Padding="0" Margin="0" MaxLength="5"
+                                         FontSize="15" Width="62" Height="22" MinHeight="0" Padding="0" Margin="0" MaxLength="6"
                                          HorizontalContentAlignment="Center" VerticalAlignment="Center"
                                          Typography.NumeralAlignment="Tabular"
                                          Foreground="{StaticResource CardTextBrush}"
@@ -306,7 +314,7 @@
                 </Grid>
             </Border>
 
-            <!-- Start/Pause (with Reset beside it), Warn, Next -->
+            <!-- Start/Pause (with Reset beside it), Moderated caucus, Next -->
             <StackPanel Grid.Column="2" VerticalAlignment="Center">
                 <DockPanel>
                 <Button DockPanel.Dock="Right" Width="38" Margin="8,0,0,0"
@@ -341,29 +349,26 @@
                 </Button>
                 </DockPanel>
 
-                <!-- Warn: orange with navy icon and text -->
-                <Button Command="{Binding WarnCurrentSpeakerCommand}" Margin="0,8">
+                <!-- Moderated caucus: toggles the state; white with navy text while it is on -->
+                <Button Command="{Binding ToggleModeratedCaucusCommand}" Margin="0,8"
+                        Content="{DynamicResource ModeratedCaucusBtn}" ToolTip="{DynamicResource ModeratedCaucusTip}">
                     <Button.Style>
                         <Style TargetType="Button" BasedOn="{StaticResource GlassButton}">
-                            <Setter Property="Background" Value="{DynamicResource WarningBrush}"/>
-                            <Setter Property="Foreground" Value="{StaticResource CardTextBrush}"/>
-                            <Setter Property="TextElement.Foreground" Value="{StaticResource CardTextBrush}"/>
-                            <Setter Property="FontWeight" Value="Bold"/>
                             <Style.Triggers>
-                                <Trigger Property="IsEnabled" Value="False">
-                                    <Setter Property="Opacity" Value="0.55"/>
-                                </Trigger>
+                                <DataTrigger Binding="{Binding IsModeratedCaucus}" Value="True">
+                                    <Setter Property="Background" Value="{DynamicResource WhiteBrush}"/>
+                                    <Setter Property="Foreground" Value="{StaticResource CardTextBrush}"/>
+                                    <Setter Property="TextElement.Foreground" Value="{StaticResource CardTextBrush}"/>
+                                </DataTrigger>
                             </Style.Triggers>
                         </Style>
                     </Button.Style>
-                    <StackPanel Orientation="Horizontal">
-                        <Viewbox Width="16" Height="16" Margin="0,0,8,0">
-                            <Path Fill="{StaticResource CardTextBrush}"
-                                  Data="M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM222.93,203.8a8.5,8.5,0,0,1-7.48,4.2H40.55a8.5,8.5,0,0,1-7.48-4.2,7.59,7.59,0,0,1,0-7.72L120.52,44.21a8.75,8.75,0,0,1,15,0l87.45,151.87A7.59,7.59,0,0,1,222.93,203.8ZM120,144V104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm20,36a12,12,0,1,1-12-12A12,12,0,0,1,140,180Z"/>
-                        </Viewbox>
-                        <TextBlock Text="{DynamicResource WarnBtn}" VerticalAlignment="Center"
-                                   Foreground="{StaticResource CardTextBrush}"/>
-                    </StackPanel>
+                    <Button.ContentTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding}" VerticalAlignment="Center"
+                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                        </DataTemplate>
+                    </Button.ContentTemplate>
                 </Button>
 
                 <Button Style="{StaticResource GlassButton}" Command="{Binding NextSpeakerCommand}"
@@ -472,6 +477,32 @@
                         </TextBlock>
                     </Grid>
                 </Border>
+
+                <!-- Warn: orange with navy icon and text -->
+                <Button DockPanel.Dock="Top" Command="{Binding WarnCurrentSpeakerCommand}" Height="34" FontSize="14"
+                        Margin="0,8,0,0">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource GlassButton}">
+                            <Setter Property="Background" Value="{DynamicResource WarningBrush}"/>
+                            <Setter Property="Foreground" Value="{StaticResource CardTextBrush}"/>
+                            <Setter Property="TextElement.Foreground" Value="{StaticResource CardTextBrush}"/>
+                            <Setter Property="FontWeight" Value="Bold"/>
+                            <Style.Triggers>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter Property="Opacity" Value="0.55"/>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                    <StackPanel Orientation="Horizontal">
+                        <Viewbox Width="16" Height="16" Margin="0,0,8,0">
+                            <Path Fill="{StaticResource CardTextBrush}"
+                                  Data="M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM222.93,203.8a8.5,8.5,0,0,1-7.48,4.2H40.55a8.5,8.5,0,0,1-7.48-4.2,7.59,7.59,0,0,1,0-7.72L120.52,44.21a8.75,8.75,0,0,1,15,0l87.45,151.87A7.59,7.59,0,0,1,222.93,203.8ZM120,144V104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm20,36a12,12,0,1,1-12-12A12,12,0,0,1,140,180Z"/>
+                        </Viewbox>
+                        <TextBlock Text="{DynamicResource WarnBtn}" VerticalAlignment="Center"
+                                   Foreground="{StaticResource CardTextBrush}"/>
+                    </StackPanel>
+                </Button>
 
                 <Button DockPanel.Dock="Top" Style="{StaticResource GlassButton}" Height="34" FontSize="14"
                         Margin="0,8,0,0"

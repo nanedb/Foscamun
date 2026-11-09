@@ -161,6 +161,9 @@
     <sys:String x:Key="ViceJudgeRole">Vice-juge</sys:String>
 
     <!-- Page Séance (nouvelle interface) -->
+    <sys:String x:Key="ModeratedCaucusTitle">Caucus modéré</sys:String>
+    <sys:String x:Key="ModeratedCaucusBtn">Caucus modéré</sys:String>
+    <sys:String x:Key="ModeratedCaucusTip">Caucus modéré : le chrono continue quand l’orateur change (jusqu’à 2 heures)</sys:String>
     <sys:String x:Key="NowSpeakingLbl">ORATEUR EN COURS</sys:String>
     <sys:String x:Key="SpeakingTimeLbl">TEMPS DE PAROLE</sys:String>
     <sys:String x:Key="NoSpeakerLbl">Aucun orateur</sys:String>

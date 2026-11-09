@@ -161,6 +161,9 @@
     <sys:String x:Key="ViceJudgeRole">Vice Judge</sys:String>
 
     <!-- Session page (redesign) -->
+    <sys:String x:Key="ModeratedCaucusTitle">Moderated Caucus</sys:String>
+    <sys:String x:Key="ModeratedCaucusBtn">Moderated Caucus</sys:String>
+    <sys:String x:Key="ModeratedCaucusTip">Moderated caucus: the clock keeps running when the speaker changes (up to 2 hours)</sys:String>
     <sys:String x:Key="NowSpeakingLbl">NOW SPEAKING</sys:String>
     <sys:String x:Key="SpeakingTimeLbl">SPEAKING TIME</sys:String>
     <sys:String x:Key="NoSpeakerLbl">No speaker</sys:String>

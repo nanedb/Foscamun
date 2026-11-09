@@ -161,6 +161,9 @@
     <sys:String x:Key="ViceJudgeRole">Vicejuez</sys:String>
 
     <!-- Página Sesión (nueva interfaz) -->
+    <sys:String x:Key="ModeratedCaucusTitle">Caucus moderado</sys:String>
+    <sys:String x:Key="ModeratedCaucusBtn">Caucus moderado</sys:String>
+    <sys:String x:Key="ModeratedCaucusTip">Caucus moderado: el reloj sigue cuando cambia el orador (hasta 2 horas)</sys:String>
     <sys:String x:Key="NowSpeakingLbl">EN EL USO DE LA PALABRA</sys:String>
     <sys:String x:Key="SpeakingTimeLbl">TIEMPO DE PALABRA</sys:String>
     <sys:String x:Key="NoSpeakerLbl">Ningún orador</sys:String>

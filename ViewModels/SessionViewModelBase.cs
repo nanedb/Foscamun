@@ -48,6 +48,8 @@ namespace Foscamun.ViewModels
         private const int TimeStepSeconds = 10;
         private const int MinSpeakingSeconds = 10;
         private const int MaxSpeakingSeconds = 10 * 60;
+        private const int MaxCaucusSeconds = 2 * 60 * 60;
+        private const int CaucusTimeStepSeconds = 60;
         private const int FinalSecondsThreshold = 10;
 
         private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
@@ -93,10 +95,21 @@ namespace Foscamun.ViewModels
         [ObservableProperty]
         private bool isRunning;
 
+        /// <summary>
+        /// Moderated caucus: the lists work as usual, but the clock is the caucus's own and
+        /// keeps going when the speaker changes; it can be set up to two hours.
+        /// </summary>
+        [ObservableProperty]
+        private bool isModeratedCaucus;
+
+        private int MaxSeconds => IsModeratedCaucus ? MaxCaucusSeconds : MaxSpeakingSeconds;
+        private int StepSeconds => IsModeratedCaucus ? CaucusTimeStepSeconds : TimeStepSeconds;
+
         public string SpeakingTimeText => Format(SpeakingTime);
 
         /// <summary>
-        /// The speaking time as typed in its box: "1:30", "2" (minutes, up to 10) or "45" (seconds).
+        /// The speaking time as typed in its box: "1:30", "2" (minutes, up to 10 - 120 in a
+        /// moderated caucus) or "45" (seconds).
         /// Anything unreadable leaves the time as it was; the box then shows it again.
         /// </summary>
         public string SpeakingTimeInput
@@ -104,7 +117,7 @@ namespace Foscamun.ViewModels
             get => SpeakingTimeText;
             set
             {
-                if (TryParseSpeakingTime(value, out var time))
+                if (TryParseSpeakingTime(value, MaxSeconds, out var time))
                 {
                     ApplySpeakingTime(time);
                 }
@@ -184,15 +197,37 @@ namespace Foscamun.ViewModels
             if (ReferenceEquals(CurrentSpeaker, _lastSpeaker)) return;
 
             // A new speaker takes the floor: fresh clock, not yet started
+            // (in a moderated caucus the clock just keeps going)
             _lastSpeaker = CurrentSpeaker;
-            ResetClock();
+            if (!IsModeratedCaucus)
+            {
+                ResetClock();
+            }
             OnPropertyChanged(nameof(CurrentSpeaker));
             StartPauseCommand.NotifyCanExecuteChanged();
+            ResetTimerCommand.NotifyCanExecuteChanged();
             NextSpeakerCommand.NotifyCanExecuteChanged();
             WarnCurrentSpeakerCommand.NotifyCanExecuteChanged();
         }
 
         private bool HasSpeaker() => CurrentSpeaker != null;
+
+        /// <summary>The caucus clock runs on its own, even while nobody is speaking.</summary>
+        private bool CanUseClock() => HasSpeaker() || IsModeratedCaucus;
+
+        /// <summary>Enters or leaves the moderated caucus; either way the clock starts afresh.</summary>
+        [RelayCommand]
+        private void ToggleModeratedCaucus()
+        {
+            IsModeratedCaucus = !IsModeratedCaucus;
+            if (SpeakingTime.TotalSeconds > MaxSeconds)
+            {
+                SpeakingTime = TimeSpan.FromSeconds(MaxSeconds);
+                UpdatePresetSelection();
+            }
+            ResetClock();
+            StartPauseCommand.NotifyCanExecuteChanged();
+        }
 
         /// <summary>The current speaker is done: back to the available list, the next one is up.</summary>
         [RelayCommand(CanExecute = nameof(HasSpeaker))]
@@ -252,11 +287,11 @@ namespace Foscamun.ViewModels
 
         [RelayCommand]
         private void IncreaseTime() =>
-            ApplySpeakingTime(TimeSpan.FromSeconds(Math.Min(MaxSpeakingSeconds, SpeakingTime.TotalSeconds + TimeStepSeconds)));
+            ApplySpeakingTime(TimeSpan.FromSeconds(Math.Min(MaxSeconds, SpeakingTime.TotalSeconds + StepSeconds)));
 
         [RelayCommand]
         private void DecreaseTime() =>
-            ApplySpeakingTime(TimeSpan.FromSeconds(Math.Max(MinSpeakingSeconds, SpeakingTime.TotalSeconds - TimeStepSeconds)));
+            ApplySpeakingTime(TimeSpan.FromSeconds(Math.Max(MinSpeakingSeconds, SpeakingTime.TotalSeconds - StepSeconds)));
 
         /// <summary>
         /// Changes the speaking time. If the current speaker has not started yet the clock
@@ -274,9 +309,9 @@ namespace Foscamun.ViewModels
 
         /// <summary>
         /// Reads a typed speaking time: m:ss (also m.ss or m,ss), or a plain number taken as
-        /// minutes up to 10 and as seconds above. Kept within 0:10 and 10:00.
+        /// minutes up to the maximum's minutes and as seconds above. Kept within 0:10 and the maximum.
         /// </summary>
-        public static bool TryParseSpeakingTime(string? text, out TimeSpan time)
+        public static bool TryParseSpeakingTime(string? text, int maxSeconds, out TimeSpan time)
         {
             time = TimeSpan.Zero;
             if (string.IsNullOrWhiteSpace(text)) return false;
@@ -285,7 +320,7 @@ namespace Foscamun.ViewModels
             int seconds;
             if (parts.Length == 1 && int.TryParse(parts[0], out int number) && number > 0)
             {
-                seconds = number <= MaxSpeakingSeconds / 60 ? number * 60 : number;
+                seconds = number <= maxSeconds / 60 ? number * 60 : number;
             }
             else if (parts.Length == 2 &&
                      int.TryParse(parts[0], out int min) && min >= 0 &&
@@ -298,7 +333,7 @@ namespace Foscamun.ViewModels
                 return false;
             }
 
-            time = TimeSpan.FromSeconds(Math.Clamp(seconds, MinSpeakingSeconds, MaxSpeakingSeconds));
+            time = TimeSpan.FromSeconds(Math.Clamp(seconds, MinSpeakingSeconds, maxSeconds));
             return true;
         }
 
@@ -312,7 +347,7 @@ namespace Foscamun.ViewModels
 
         // ---------------- Clock ----------------
 
-        [RelayCommand(CanExecute = nameof(HasSpeaker))]
+        [RelayCommand(CanExecute = nameof(CanUseClock))]
         private void StartPause()
         {
             if (IsRunning)
@@ -340,9 +375,9 @@ namespace Foscamun.ViewModels
             StopTick();
         }
 
-        private bool CanResetTimer() => HasSpeaker() && _speechStarted;
+        private bool CanResetTimer() => CanUseClock() && _speechStarted;
 
-        /// <summary>The clock goes back to the full speaking time, stopped, for the same speaker.</summary>
+        /// <summary>The clock goes back to the full speaking time (caucus time), stopped.</summary>
         [RelayCommand(CanExecute = nameof(CanResetTimer))]
         private void ResetTimer() => ResetClock();
 
