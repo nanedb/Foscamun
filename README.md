@@ -33,7 +33,7 @@ A desktop application for running Model United Nations (MUN) conferences: roll c
 - Available countries and speakers list side by side: a click moves a country from one to the other
 - The head of the speakers list is the current speaker, shown with flag and name
 - **Timer built into the page**: speaking time typed in (e.g. 1:30) or set with ±10 s and the presets 1:00 / 1:30 / 2:00 / 3:00; Start/Pause (also with the space bar), Reset, Next; tick and bell sounds; the panel turns orange in overtime
-- **Moderated caucus**: one button switches the page to a caucus whose clock keeps running across speakers, up to 2 hours
+- **Moderated caucus**: one toggle button switches the page to a caucus whose clock keeps running across speakers, up to 2 hours
 - Warnings per delegate, kept in the database
 
 ### 🗳️ Voting
@@ -70,14 +70,14 @@ A desktop application for running Model United Nations (MUN) conferences: roll c
 ## 📥 Installation
 
 Go to [Releases](https://github.com/nanedb/Foscamun/releases) and choose the version:
-- **new interface** — v2.0.3 (Latest)
+- **new interface** — v2.0.4 (Latest)
 - **v1.3.0 — old interface**
 
 Each release comes in two forms, for Windows 10/11 64-bit (`win-x64`, most PCs), 32-bit (`win-x86`) and ARM (`win-arm64`).
 
 ### Installer (recommended)
 
-1. Download `Foscamun-Setup-win-x64-v2.0.3.exe` (or the x86 / ARM64 one)
+1. Download `Foscamun-Setup-win-x64-v2.0.4.exe` (or the x86 / ARM64 one)
 2. Run it and follow the steps: Foscamun is installed for your user in `%LocalAppData%\Programs\Foscamun`, with a Start menu shortcut (and a desktop one, if you tick it)
 3. Uninstall it from **Settings → Apps** like any other program
 
@@ -88,7 +88,7 @@ Each release comes in two forms, for Windows 10/11 64-bit (`win-x64`, most PCs),
 
 ### Portable ZIP
 
-1. Download `Foscamun-win-x64-v2.0.3.zip` (or the x86 / ARM64 one)
+1. Download `Foscamun-win-x64-v2.0.4.zip` (or the x86 / ARM64 one)
 2. Extract it to a user folder (Desktop, Documents, a USB drive…), not `C:\Program Files\`
 3. Run `Foscamun.exe`
 
@@ -204,6 +204,9 @@ Pushing a tag `v*` starts the GitHub Actions workflow that builds the three inst
 ---
 
 ## 🔄 Version history
+
+### v2.0.4 (2026-12-14) — new interface
+- The Moderated Caucus button is a toggle: it stays pressed while the caucus is on
 
 ### v2.0.3 (2026-12-14) — new interface
 - Session: **Moderated Caucus** button — the clock keeps running when the speaker changes, and can be set up to 2 hours

@@ -76,7 +76,7 @@ For the ICJ the lists contain advocates (with their country's flag) and jurors.
   - a new speaking time applies at once if the speaker has not started yet, otherwise from the next speaker (or after Reset)
   - **Next** — the next speaker takes the floor
   - the last seconds tick, a bell rings at the end, and the panel turns orange in overtime
-- **Moderated Caucus** (under Start/Pause) switches the page to a moderated caucus, and back when clicked again:
+- **Moderated Caucus** (under Start/Pause) is a toggle: it stays pressed (white) while the page is in a moderated caucus; click it again to leave:
   - the title "Moderated Caucus" appears above *Now speaking*
   - the lists work as usual, but the clock is the caucus's own: it **keeps running when the speaker changes** (and also when nobody is on the list)
   - the time can be set **up to 2 hours** (`45` = 45 minutes, `120` = 2:00:00 shown as 120:00); `−` / `+` change it by 1 minute
@@ -182,6 +182,6 @@ If the database was saved by a newer version of Foscamun, or cannot be read, Fos
 
 ---
 
-**Version**: 2.0.3
+**Version**: 2.0.4
 **Last updated**: November 2026
 **Repository**: https://github.com/nanedb/Foscamun
