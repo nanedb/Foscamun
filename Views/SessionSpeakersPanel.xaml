@@ -110,6 +110,47 @@
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
         </Style>
 
+        <!-- Toggle with the look of a GlassButton; checked: white with navy text -->
+        <Style x:Key="GlassToggleButton" TargetType="ToggleButton">
+            <Setter Property="FontFamily" Value="{DynamicResource FontPrimary}"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Background" Value="{StaticResource GlassBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Grid>
+                            <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                    CornerRadius="{DynamicResource CornerRadiusMedium}"/>
+                            <Border x:Name="Overlay" Background="{DynamicResource PrimaryDarkBrush}"
+                                    CornerRadius="{DynamicResource CornerRadiusMedium}"
+                                    Opacity="0" IsHitTestVisible="False"/>
+                            <!-- An explicit TextBlock: the app-wide TextBlock style would keep the text white -->
+                            <TextBlock Margin="12,0" Text="{TemplateBinding Content}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       Foreground="{TemplateBinding Foreground}"
+                                       FontSize="{TemplateBinding FontSize}"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource WhiteBrush}"/>
+                                <Setter Property="Foreground" Value="{StaticResource CardTextBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Overlay" Property="Opacity" Value="0.12"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Overlay" Property="Opacity" Value="0.2"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- Icon (Tag) + text inside a GlassButton -->
         <DataTemplate x:Key="IconLabel">
             <StackPanel Orientation="Horizontal">
@@ -349,27 +390,11 @@
                 </Button>
                 </DockPanel>
 
-                <!-- Moderated caucus: toggles the state; white with navy text while it is on -->
-                <Button Command="{Binding ToggleModeratedCaucusCommand}" Margin="0,8"
-                        Content="{DynamicResource ModeratedCaucusBtn}" ToolTip="{DynamicResource ModeratedCaucusTip}">
-                    <Button.Style>
-                        <Style TargetType="Button" BasedOn="{StaticResource GlassButton}">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding IsModeratedCaucus}" Value="True">
-                                    <Setter Property="Background" Value="{DynamicResource WhiteBrush}"/>
-                                    <Setter Property="Foreground" Value="{StaticResource CardTextBrush}"/>
-                                    <Setter Property="TextElement.Foreground" Value="{StaticResource CardTextBrush}"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Button.Style>
-                    <Button.ContentTemplate>
-                        <DataTemplate>
-                            <TextBlock Text="{Binding}" VerticalAlignment="Center"
-                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
-                        </DataTemplate>
-                    </Button.ContentTemplate>
-                </Button>
+                <!-- Moderated caucus: a toggle; white with navy text while it is on -->
+                <ToggleButton Style="{StaticResource GlassToggleButton}" Margin="0,8"
+                              IsChecked="{Binding IsModeratedCaucus, Mode=TwoWay}"
+                              Content="{DynamicResource ModeratedCaucusBtn}"
+                              ToolTip="{DynamicResource ModeratedCaucusTip}"/>
 
                 <Button Style="{StaticResource GlassButton}" Command="{Binding NextSpeakerCommand}"
                         Content="{DynamicResource NextBtn}" ContentTemplate="{StaticResource IconLabel}"

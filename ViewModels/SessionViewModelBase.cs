@@ -215,11 +215,9 @@ namespace Foscamun.ViewModels
         /// <summary>The caucus clock runs on its own, even while nobody is speaking.</summary>
         private bool CanUseClock() => HasSpeaker() || IsModeratedCaucus;
 
-        /// <summary>Enters or leaves the moderated caucus; either way the clock starts afresh.</summary>
-        [RelayCommand]
-        private void ToggleModeratedCaucus()
+        /// <summary>Entering or leaving the moderated caucus: either way the clock starts afresh.</summary>
+        partial void OnIsModeratedCaucusChanged(bool value)
         {
-            IsModeratedCaucus = !IsModeratedCaucus;
             if (SpeakingTime.TotalSeconds > MaxSeconds)
             {
                 SpeakingTime = TimeSpan.FromSeconds(MaxSeconds);
